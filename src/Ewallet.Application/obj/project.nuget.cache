@@ -1,8 +1,8 @@
 {
   "version": 2,
-  "dgSpecHash": "mcZVSICPlrc=",
+  "dgSpecHash": "KHaWOwuwpTY=",
   "success": true,
-  "projectFilePath": "E:\\code\\koda-projects\\1-task\\fase-2\\koda-b1-weekly7\\src\\Ewallet.Application\\Ewallet.Application.csproj",
+  "projectFilePath": "E:\\code\\koda-projects\\1-task\\fase-2\\koda-b1-weekly8\\src\\Ewallet.Application\\Ewallet.Application.csproj",
   "expectedPackageFiles": [
     "C:\\Users\\DELL\\.nuget\\packages\\microsoft.entityframeworkcore\\10.0.14\\microsoft.entityframeworkcore.10.0.14.nupkg.sha512",
     "C:\\Users\\DELL\\.nuget\\packages\\microsoft.entityframeworkcore.abstractions\\10.0.14\\microsoft.entityframeworkcore.abstractions.10.0.14.nupkg.sha512",

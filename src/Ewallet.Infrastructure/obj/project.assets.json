@@ -4224,11 +4224,11 @@
   "project": {
     "version": "1.0.0",
     "restore": {
-      "projectUniqueName": "E:\\code\\koda-projects\\1-task\\fase-2\\koda-b1-weekly7\\src\\Ewallet.Infrastructure\\Ewallet.Infrastructure.csproj",
+      "projectUniqueName": "E:\\code\\koda-projects\\1-task\\fase-2\\koda-b1-weekly8\\src\\Ewallet.Infrastructure\\Ewallet.Infrastructure.csproj",
       "projectName": "Ewallet.Infrastructure",
-      "projectPath": "E:\\code\\koda-projects\\1-task\\fase-2\\koda-b1-weekly7\\src\\Ewallet.Infrastructure\\Ewallet.Infrastructure.csproj",
+      "projectPath": "E:\\code\\koda-projects\\1-task\\fase-2\\koda-b1-weekly8\\src\\Ewallet.Infrastructure\\Ewallet.Infrastructure.csproj",
       "packagesPath": "C:\\Users\\DELL\\.nuget\\packages\\",
-      "outputPath": "E:\\code\\koda-projects\\1-task\\fase-2\\koda-b1-weekly7\\src\\Ewallet.Infrastructure\\obj\\",
+      "outputPath": "E:\\code\\koda-projects\\1-task\\fase-2\\koda-b1-weekly8\\src\\Ewallet.Infrastructure\\obj\\",
       "projectStyle": "PackageReference",
       "configFilePaths": [
         "C:\\Users\\DELL\\AppData\\Roaming\\NuGet\\NuGet.Config",
@@ -4246,11 +4246,11 @@
           "framework": "net10.0",
           "targetAlias": "net10.0",
           "projectReferences": {
-            "E:\\code\\koda-projects\\1-task\\fase-2\\koda-b1-weekly7\\src\\Ewallet.Application\\Ewallet.Application.csproj": {
-              "projectPath": "E:\\code\\koda-projects\\1-task\\fase-2\\koda-b1-weekly7\\src\\Ewallet.Application\\Ewallet.Application.csproj"
+            "E:\\code\\koda-projects\\1-task\\fase-2\\koda-b1-weekly8\\src\\Ewallet.Application\\Ewallet.Application.csproj": {
+              "projectPath": "E:\\code\\koda-projects\\1-task\\fase-2\\koda-b1-weekly8\\src\\Ewallet.Application\\Ewallet.Application.csproj"
             },
-            "E:\\code\\koda-projects\\1-task\\fase-2\\koda-b1-weekly7\\src\\Ewallet.Domain\\Ewallet.Domain.csproj": {
-              "projectPath": "E:\\code\\koda-projects\\1-task\\fase-2\\koda-b1-weekly7\\src\\Ewallet.Domain\\Ewallet.Domain.csproj"
+            "E:\\code\\koda-projects\\1-task\\fase-2\\koda-b1-weekly8\\src\\Ewallet.Domain\\Ewallet.Domain.csproj": {
+              "projectPath": "E:\\code\\koda-projects\\1-task\\fase-2\\koda-b1-weekly8\\src\\Ewallet.Domain\\Ewallet.Domain.csproj"
             }
           }
         }
