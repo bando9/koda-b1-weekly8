@@ -20,6 +20,8 @@ public sealed class AppDbContext : IdentityDbContext<AppUser, IdentityRole<long>
     public DbSet<Wallet> Wallets => Set<Wallet>();
     public DbSet<WalletMutation> WalletMutations => Set<WalletMutation>();
     public DbSet<RefreshToken> RefreshToken => Set<RefreshToken>();
+    public DbSet<IdempotencyRequest> IdempotencyRequest => Set<IdempotencyRequest>();
+    
 
 
 
@@ -75,6 +77,36 @@ public sealed class AppDbContext : IdentityDbContext<AppUser, IdentityRole<long>
 
         });
     
+        // *IdempotencyRequests
+        modelBuilder.Entity<IdempotencyRequest>(entity =>
+        {
+            entity.ToTable("IdempotencyRequests", "dbo");
+
+            entity.HasKey(x=>new {x.UserId,x.Scope,x.Key});
+
+            entity.Property(x=>x.Scope)
+                        .HasMaxLength(64)
+                        .IsUnicode(false)
+                        .IsRequired();
+
+            entity.Property(x=>x.RequestHash)
+                        .HasMaxLength(64)
+                        .IsUnicode(false)
+                        .IsRequired();
+
+            entity.Property(x=>x.Status)
+                        .HasMaxLength(20)
+                        .IsUnicode(false)
+                        .IsRequired();
+
+            entity.Property(x=>x.CreatedAtUtc).HasColumnType("datetimeoffset");
+            entity.Property(x=>x.CompletedAtUtc).HasColumnType("datetimeoffset");
+
+            entity.Property(x=>x.CreatedAtUtc);
+        });
+
+
+
         // *Wallets
         modelBuilder.Entity<Wallet>(entity =>
         {

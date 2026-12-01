@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Diagnostics;
+﻿using Ewallet.Application.Exceptions;
+using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
@@ -107,6 +108,11 @@ public sealed class GlobalExceptionHandler : IExceptionHandler
                 "Database Conflict",
                 "Data bertabrakan dengan aturan database atau sudah terdaftar sebelumnya."
             ),
+            
+            IdempotencyConflictException ex => (
+                StatusCodes.Status409Conflict,
+                "Idempotency Conflict",
+                ex.Message),
 
             _ => (
                 StatusCodes.Status500InternalServerError,

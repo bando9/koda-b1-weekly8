@@ -1,4 +1,4 @@
-namespace Ewallet.Infrastructure.Persistence.Entities;
+namespace Ewallet.Domain.Entities;
 
 public sealed class IdempotencyRequest
 {

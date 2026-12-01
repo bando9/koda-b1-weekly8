@@ -32,6 +32,7 @@ public static class DependencyInjection
         services.AddScoped<ITransactionRepository, TransactionRepository>();
         services.AddScoped<IWalletMutationRepository, WalletMutationRepository>();
         services.AddScoped<IAuditLogRepository, AuditLogRepository>();
+        services.AddScoped<IIdempotencyRepository, IdempotencyRepository>();
 
         // User
         services.AddIdentityCore<AppUser>(options =>
