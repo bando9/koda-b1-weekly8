@@ -273,6 +273,8 @@ using (var scope = app.Services.CreateScope())
     var dbContext = services.GetRequiredService<AppDbContext>();
     var isDevOrTest = app.Environment.IsDevelopment() || app.Environment.IsEnvironment("Testing");
 
+    await dbContext.Database.MigrateAsync();
+
     await PaymentMethodSeedData.SeedAsync(dbContext);
     await IdentitySeeder.SeedAsync(services, isDevOrTest);
 
