@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("Ewallet.UnitTests")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+8861e01249874bf9dfe344ce694aadc556651c86")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+6ef6ed30e5f222d302afcfc99e02709f13f0cdd1")]
 [assembly: System.Reflection.AssemblyProductAttribute("Ewallet.UnitTests")]
 [assembly: System.Reflection.AssemblyTitleAttribute("Ewallet.UnitTests")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
