@@ -1,8 +1,8 @@
 {
   "version": 2,
-  "dgSpecHash": "kKOKmlNJNXs=",
+  "dgSpecHash": "MOfQkLrMur8=",
   "success": true,
-  "projectFilePath": "e:\\code\\koda-projects\\1-task\\fase-2\\koda-b1-weekly8\\ewallet-api\\src\\tests\\Ewallet.UnitTests\\Ewallet.UnitTests.csproj",
+  "projectFilePath": "E:\\code\\koda-projects\\1-task\\fase-2\\koda-b1-weekly8\\ewallet-api\\src\\tests\\Ewallet.UnitTests\\Ewallet.UnitTests.csproj",
   "expectedPackageFiles": [
     "C:\\Users\\DELL\\.nuget\\packages\\castle.core\\5.2.1\\castle.core.5.2.1.nupkg.sha512",
     "C:\\Users\\DELL\\.nuget\\packages\\coverlet.collector\\6.0.4\\coverlet.collector.6.0.4.nupkg.sha512",

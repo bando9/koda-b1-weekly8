@@ -1650,11 +1650,11 @@
   "project": {
     "version": "1.0.0",
     "restore": {
-      "projectUniqueName": "e:\\code\\koda-projects\\1-task\\fase-2\\koda-b1-weekly8\\ewallet-api\\src\\tests\\Ewallet.UnitTests\\Ewallet.UnitTests.csproj",
+      "projectUniqueName": "E:\\code\\koda-projects\\1-task\\fase-2\\koda-b1-weekly8\\ewallet-api\\src\\tests\\Ewallet.UnitTests\\Ewallet.UnitTests.csproj",
       "projectName": "Ewallet.UnitTests",
-      "projectPath": "e:\\code\\koda-projects\\1-task\\fase-2\\koda-b1-weekly8\\ewallet-api\\src\\tests\\Ewallet.UnitTests\\Ewallet.UnitTests.csproj",
+      "projectPath": "E:\\code\\koda-projects\\1-task\\fase-2\\koda-b1-weekly8\\ewallet-api\\src\\tests\\Ewallet.UnitTests\\Ewallet.UnitTests.csproj",
       "packagesPath": "C:\\Users\\DELL\\.nuget\\packages\\",
-      "outputPath": "e:\\code\\koda-projects\\1-task\\fase-2\\koda-b1-weekly8\\ewallet-api\\src\\tests\\Ewallet.UnitTests\\obj\\",
+      "outputPath": "E:\\code\\koda-projects\\1-task\\fase-2\\koda-b1-weekly8\\ewallet-api\\src\\tests\\Ewallet.UnitTests\\obj\\",
       "projectStyle": "PackageReference",
       "configFilePaths": [
         "C:\\Users\\DELL\\AppData\\Roaming\\NuGet\\NuGet.Config",

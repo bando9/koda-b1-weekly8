@@ -688,14 +688,14 @@
         }
       }
     },
-    "E:\\code\\koda-projects\\1-task\\fase-2\\koda-b1-weekly8\\ewallet-api\\src\\Ewallet.Infrastructure\\Ewallet.Infrastructure.csproj": {
+    "e:\\code\\koda-projects\\1-task\\fase-2\\koda-b1-weekly8\\ewallet-api\\src\\Ewallet.Infrastructure\\Ewallet.Infrastructure.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "E:\\code\\koda-projects\\1-task\\fase-2\\koda-b1-weekly8\\ewallet-api\\src\\Ewallet.Infrastructure\\Ewallet.Infrastructure.csproj",
+        "projectUniqueName": "e:\\code\\koda-projects\\1-task\\fase-2\\koda-b1-weekly8\\ewallet-api\\src\\Ewallet.Infrastructure\\Ewallet.Infrastructure.csproj",
         "projectName": "Ewallet.Infrastructure",
-        "projectPath": "E:\\code\\koda-projects\\1-task\\fase-2\\koda-b1-weekly8\\ewallet-api\\src\\Ewallet.Infrastructure\\Ewallet.Infrastructure.csproj",
+        "projectPath": "e:\\code\\koda-projects\\1-task\\fase-2\\koda-b1-weekly8\\ewallet-api\\src\\Ewallet.Infrastructure\\Ewallet.Infrastructure.csproj",
         "packagesPath": "C:\\Users\\DELL\\.nuget\\packages\\",
-        "outputPath": "E:\\code\\koda-projects\\1-task\\fase-2\\koda-b1-weekly8\\ewallet-api\\src\\Ewallet.Infrastructure\\obj\\",
+        "outputPath": "e:\\code\\koda-projects\\1-task\\fase-2\\koda-b1-weekly8\\ewallet-api\\src\\Ewallet.Infrastructure\\obj\\",
         "projectStyle": "PackageReference",
         "configFilePaths": [
           "C:\\Users\\DELL\\AppData\\Roaming\\NuGet\\NuGet.Config",
@@ -1078,8 +1078,8 @@
               "E:\\code\\koda-projects\\1-task\\fase-2\\koda-b1-weekly8\\ewallet-api\\src\\Ewallet.Application\\Ewallet.Application.csproj": {
                 "projectPath": "E:\\code\\koda-projects\\1-task\\fase-2\\koda-b1-weekly8\\ewallet-api\\src\\Ewallet.Application\\Ewallet.Application.csproj"
               },
-              "E:\\code\\koda-projects\\1-task\\fase-2\\koda-b1-weekly8\\ewallet-api\\src\\Ewallet.Infrastructure\\Ewallet.Infrastructure.csproj": {
-                "projectPath": "E:\\code\\koda-projects\\1-task\\fase-2\\koda-b1-weekly8\\ewallet-api\\src\\Ewallet.Infrastructure\\Ewallet.Infrastructure.csproj"
+              "e:\\code\\koda-projects\\1-task\\fase-2\\koda-b1-weekly8\\ewallet-api\\src\\Ewallet.Infrastructure\\Ewallet.Infrastructure.csproj": {
+                "projectPath": "e:\\code\\koda-projects\\1-task\\fase-2\\koda-b1-weekly8\\ewallet-api\\src\\Ewallet.Infrastructure\\Ewallet.Infrastructure.csproj"
               }
             }
           }

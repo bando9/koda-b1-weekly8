@@ -994,3 +994,4 @@ E:\code\koda-projects\1-task\fase-2\koda-b1-weekly8\ewallet-api\src\Ewallet.Mvc\
 E:\code\koda-projects\1-task\fase-2\koda-b1-weekly8\ewallet-api\src\Ewallet.Mvc\bin\Debug\net10.0\Polly.Extensions.dll
 E:\code\koda-projects\1-task\fase-2\koda-b1-weekly8\ewallet-api\src\Ewallet.Mvc\bin\Debug\net10.0\Polly.RateLimiting.dll
 E:\code\koda-projects\1-task\fase-2\koda-b1-weekly8\ewallet-api\src\Ewallet.Mvc\bin\Debug\net10.0\Microsoft.Extensions.Diagnostics.HealthChecks.EntityFrameworkCore.dll
+E:\code\koda-projects\1-task\fase-2\koda-b1-weekly8\ewallet-api\src\Ewallet.Mvc\bin\Debug\net10.0\appsettings.Testing.json

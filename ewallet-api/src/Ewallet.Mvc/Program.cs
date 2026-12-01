@@ -37,9 +37,6 @@ builder.Services.AddOpenApi(options =>
 builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 
-builder.Services.AddInfrastructure(builder.Configuration);
-
-
 // *Service
 builder.Services.AddScoped<IPaymentMethodService, PaymentMethodService>();
 builder.Services.AddScoped<ITopUpService, TopUpService>();
@@ -50,9 +47,15 @@ builder.Services.AddScoped<IAuditLogService, AuditLogService>();
 builder.Services.AddInfrastructure(builder.Configuration);
 
 
+var authPermitLimit = builder.Configuration.GetValue<int>("RateLimiting:AuthPermitLimit", 5);
+var authWindowMinutes = builder.Configuration.GetValue<int>("RateLimiting:AuthWindowMinutes", 1);
+var refreshPermitLimit = builder.Configuration.GetValue<int>("RateLimiting:RefreshPermitLimit", 10);
+var refreshWindowMinutes = builder.Configuration.GetValue<int>("RateLimiting:RefreshWindowMinutes", 2);
+
 // *RateLimiter
 builder.Services.AddRateLimiter(options =>
 {
+    
     options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
     
     options.OnRejected = async (context, cancellationToken) =>
@@ -87,8 +90,8 @@ builder.Services.AddRateLimiter(options =>
             partitionKey: $"login: {ip}",
             factory: _=> new FixedWindowRateLimiterOptions
             {
-                PermitLimit=5,
-                Window=TimeSpan.FromMinutes(1),
+                PermitLimit=authPermitLimit,
+                Window=TimeSpan.FromMinutes(authWindowMinutes),
                 QueueLimit=0,
                 AutoReplenishment=true
             }
@@ -103,8 +106,8 @@ builder.Services.AddRateLimiter(options =>
             partitionKey: $"refresh:{ip}",
             factory: _ => new FixedWindowRateLimiterOptions
             {
-                PermitLimit = 10,
-                Window = TimeSpan.FromMinutes(2),
+                PermitLimit = refreshPermitLimit,
+                Window = TimeSpan.FromMinutes(refreshWindowMinutes),
                 QueueLimit = 0,
                 AutoReplenishment = true
             }
@@ -417,6 +420,8 @@ app.MapControllerRoute(
 app.Run();
 
 
+public partial class Program { }
+
 internal sealed class BearerSecuritySchemeTransformer(
     IAuthenticationSchemeProvider authenticationSchemeProvider) : IOpenApiDocumentTransformer
 {
@@ -459,3 +464,5 @@ internal sealed class BearerSecuritySchemeTransformer(
         }
     }
 }
+
+

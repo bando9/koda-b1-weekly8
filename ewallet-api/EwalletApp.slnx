@@ -6,6 +6,7 @@
     <Project Path="src/Ewallet.Mvc/Ewallet.Mvc.csproj" />
   </Folder>
   <Folder Name="/src/tests/">
+    <Project Path="src/tests/Ewallet.IntegrationTests/Ewallet.IntegrationTests.csproj" />
     <Project Path="src/tests/Ewallet.UnitTests/Ewallet.UnitTests.csproj" />
   </Folder>
 </Solution>
