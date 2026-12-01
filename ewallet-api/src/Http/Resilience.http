@@ -1,0 +1,25 @@
+@baseUrl = http://localhost:5138
+
+### Normal
+GET {{baseUrl}}/api/v1/demo/payment-gateway?scenario=normal
+Accept: application/json
+
+### transient
+GET {{baseUrl}}/api/v1/demo/payment-gateway?scenario=transient
+Accept: application/json
+
+### slow
+GET {{baseUrl}}/api/v1/demo/payment-gateway?scenario=slow
+Accept: application/json
+
+### down
+GET {{baseUrl}}/api/v1/demo/payment-gateway?scenario=down
+Accept: application/json
+
+### health
+GET {{baseUrl}}/health/live
+Accept: application/json
+
+### ready to sql server
+GET {{baseUrl}}/health/ready
+Accept: application/json
