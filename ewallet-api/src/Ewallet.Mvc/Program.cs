@@ -1,7 +1,6 @@
 ﻿using Ewallet.Infrastructure.Persistence;
 using Ewallet.Infrastructure.Persistence.Seeders;
 using Ewallet.Mvc.Middlewares;
-using Ewallet.Application.Repositories;
 using Ewallet.Application.Services;
 using Microsoft.EntityFrameworkCore;
 using Scalar.AspNetCore;
@@ -21,6 +20,7 @@ using Polly.CircuitBreaker;
 using Polly.Timeout;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
+using Ewallet.Application.Abstractions.Observability;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -115,6 +115,17 @@ builder.Services.AddRateLimiter(options =>
     });
 });
 
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddScoped<ICorrelationIdAccessor, HttpContextCorrelationIdAccessor>();
+
+builder.Services.AddProblemDetails(options =>
+{
+    options.CustomizeProblemDetails = context =>
+    {
+        context.ProblemDetails.Extensions["correlationId"] = context.HttpContext.TraceIdentifier;
+    };
+});
+
 var allowedOrigins = builder.Configuration
     .GetSection("Cors:AllowedOrigins")
     .Get<string[]>() ?? [];
@@ -126,6 +137,7 @@ builder.Services.AddCors(option =>
         policy.WithOrigins(allowedOrigins)
         .AllowAnyHeader()
         .AllowAnyMethod()
+        .WithExposedHeaders(CorrelationIdMiddleware.HeaderName)
         .AllowCredentials();
     });
 });
@@ -240,31 +252,6 @@ builder.Services
     });
 }
 
-// // --- 2. HEALTH CHECKS (DB + REDIS + EXTERNAL SERVICE) ---
-// var dbConnection = builder.Configuration.GetConnectionString("DefaultConnection")!;
-// var redisConnection = builder.Configuration.GetConnectionString("Redis") ?? "localhost:6379";
-// var pgBaseUrl = builder.Configuration["ExternalServices:PaymentGateway:BaseUrl"] ?? "http://localhost:5299";
-
-// builder.Services.AddHealthChecks()
-//     .AddSqlServer(
-//         connectionString: dbConnection,
-//         name: "sqlserver",
-//         failureStatus: HealthStatus.Unhealthy,
-//         tags: ["ready", "db"])
-//     .AddRedis(
-//         redisConnectionString: redisConnection,
-//         name: "redis",
-//         failureStatus: HealthStatus.Degraded, // Degraded: aplikasi tetap bisa jalan pakai fallback DB
-//         tags: ["ready", "cache"])
-//     .AddUrlGroup(
-//         uri: new Uri($"{pgBaseUrl}/pg/verify?scenario=normal"),
-//         name: "payment-gateway",
-//         failureStatus: HealthStatus.Degraded,
-//         tags: ["ready", "external"]);
-// }
-
-
-
 var app = builder.Build();
 
 using (var scope = app.Services.CreateScope())
@@ -364,6 +351,10 @@ if (app.Environment.IsDevelopment())
     app.UseHsts();
 }
 
+app.UseMiddleware<CorrelationIdMiddleware>();
+app.UseMiddleware<RequestTimingMiddleware>();
+app.UseExceptionHandler();
+
 app.UseHttpsRedirection();
 app.UseRouting();
 
@@ -409,6 +400,7 @@ app.MapHealthChecks(
         }
     }
 ).AllowAnonymous();
+
 
 
 app.MapStaticAssets();

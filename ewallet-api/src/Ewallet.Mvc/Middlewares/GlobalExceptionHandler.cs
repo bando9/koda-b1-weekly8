@@ -56,7 +56,7 @@ public sealed class GlobalExceptionHandler : IExceptionHandler
             Instance = httpContext.Request.Path
         };
 
-        problem.Extensions["traceId"] = httpContext.TraceIdentifier;
+        problem.Extensions["correlationId"] = httpContext.TraceIdentifier;
 
         var written = await _problemDetailsService.TryWriteAsync(new ProblemDetailsContext
         {

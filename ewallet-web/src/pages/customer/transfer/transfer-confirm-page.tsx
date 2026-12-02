@@ -27,6 +27,8 @@ export default function TransferConfirmPage() {
   const note = state.note ?? ""
   const currentBalance = state.currentBalance ?? 0
 
+  const [idempotencyKey] = useState(() => crypto.randomUUID())
+
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
 
@@ -52,7 +54,8 @@ export default function TransferConfirmPage() {
           amount,
           description: note.trim() ? note.trim() : undefined,
         },
-        accessToken
+        accessToken,
+        idempotencyKey
       )
 
       navigate("/dashboard/transfer/success", {

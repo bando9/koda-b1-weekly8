@@ -9,6 +9,7 @@ using Microsoft.Extensions.Logging;
 using System.Text.Json;
 using System.Text;
 using Ewallet.Application.Abstractions.Persistence;
+using Ewallet.Application.Abstractions.Observability;
 
 namespace Ewallet.Application.Services;
 
@@ -25,6 +26,7 @@ public sealed class TransferService(
     IAuditLogRepository auditLogRepo,
     IIdempotencyRepository idempotencyRepo,
     IUnitOfWork unitOfWork,
+    ICorrelationIdAccessor correlationAccessor,
     TimeProvider time,
     ILogger<TransferService> logger
 ) : ITransferService
@@ -55,7 +57,8 @@ public sealed class TransferService(
 
         var nowOffset = time.GetUtcNow();
         var now = nowOffset.UtcDateTime;
-        var correlationId = Activity.Current?.TraceId.ToString() ?? Guid.NewGuid().ToString("N");
+        // var correlationId = Activity.Current?.TraceId.ToString() ?? Guid.NewGuid().ToString("N");
+        var correlationId = correlationAccessor.CorrelationId;
         long? senderWalletIdForAudit = null;
 
         for (int attempt = 1; attempt <= MaxConcurrencyRetries; attempt++)

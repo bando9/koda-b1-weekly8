@@ -22,13 +22,15 @@ export interface TransferResponseDto {
 export const transferService = {
   createTransfer: (
     payload: CreateTransferPayload,
-    accessToken: string | null
+    accessToken: string | null,
+    idempotencyKey: string
   ) =>
     apiRequest<TransferResponseDto>("/transfers", {
       method: "POST",
       body: JSON.stringify(payload),
       headers: {
         "Content-Type": "application/json",
+        "Idempotency-Key": idempotencyKey,
         Authorization: `Bearer ${accessToken}`,
       },
     }),

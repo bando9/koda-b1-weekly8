@@ -44,6 +44,7 @@ interface ProblemDetailsResponse {
   title?: string
   detail?: string
   status?: number
+  correlationId?: string
   errors?: Record<string, string[]>
 }
 
@@ -56,11 +57,17 @@ interface ApiRequestOptions {
 
 export class ApiError extends Error {
   public readonly status: number
+  public readonly correlationId: string | null
 
-  constructor(status: number, message: string) {
+  constructor(
+    status: number,
+    message: string,
+    correlationId: string | null = null
+  ) {
     super(message)
     this.name = "ApiError"
     this.status = status
+    this.correlationId = correlationId
     Object.setPrototypeOf(this, ApiError.prototype)
   }
 }
@@ -90,11 +97,14 @@ export async function apiRequest<TResponse>(
     )
   })
 
+  const correlationId = response.headers.get("X-Correlation-ID")
   const isJson = response.headers.get("content-type")?.includes("json")
   const data = isJson ? await response.json().catch(() => null) : null
 
   if (!response.ok) {
     const problem = data as ProblemDetailsResponse | null
+    const resolvedCorrelationId =
+      correlationId ?? problem?.correlationId ?? null
     const firstValidationErr = Object.values(problem?.errors ?? {}).flat()[0]
 
     const message =
@@ -107,7 +117,12 @@ export async function apiRequest<TResponse>(
             problem?.title ??
             "Request gagal.")
 
-    throw new ApiError(response.status, message)
+    const errorMessage =
+      response.status >= 500 && resolvedCorrelationId
+        ? `${message} Referensi: ${resolvedCorrelationId}`
+        : message
+
+    throw new ApiError(response.status, errorMessage, resolvedCorrelationId)
   }
 
   return data as TResponse
