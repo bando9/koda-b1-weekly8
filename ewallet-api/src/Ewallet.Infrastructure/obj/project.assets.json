@@ -4224,11 +4224,11 @@
   "project": {
     "version": "1.0.0",
     "restore": {
-      "projectUniqueName": "e:\\code\\koda-projects\\1-task\\fase-2\\koda-b1-weekly8\\ewallet-api\\src\\Ewallet.Infrastructure\\Ewallet.Infrastructure.csproj",
+      "projectUniqueName": "E:\\code\\koda-projects\\1-task\\fase-2\\koda-b1-weekly8\\ewallet-api\\src\\Ewallet.Infrastructure\\Ewallet.Infrastructure.csproj",
       "projectName": "Ewallet.Infrastructure",
-      "projectPath": "e:\\code\\koda-projects\\1-task\\fase-2\\koda-b1-weekly8\\ewallet-api\\src\\Ewallet.Infrastructure\\Ewallet.Infrastructure.csproj",
+      "projectPath": "E:\\code\\koda-projects\\1-task\\fase-2\\koda-b1-weekly8\\ewallet-api\\src\\Ewallet.Infrastructure\\Ewallet.Infrastructure.csproj",
       "packagesPath": "C:\\Users\\DELL\\.nuget\\packages\\",
-      "outputPath": "e:\\code\\koda-projects\\1-task\\fase-2\\koda-b1-weekly8\\ewallet-api\\src\\Ewallet.Infrastructure\\obj\\",
+      "outputPath": "E:\\code\\koda-projects\\1-task\\fase-2\\koda-b1-weekly8\\ewallet-api\\src\\Ewallet.Infrastructure\\obj\\",
       "projectStyle": "PackageReference",
       "configFilePaths": [
         "C:\\Users\\DELL\\AppData\\Roaming\\NuGet\\NuGet.Config",

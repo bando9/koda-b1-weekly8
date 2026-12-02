@@ -8,6 +8,7 @@ using Ewallet.Application.Exceptions;
 using Microsoft.Extensions.Logging;
 using System.Text.Json;
 using System.Text;
+using Ewallet.Application.Abstractions.Persistence;
 
 namespace Ewallet.Application.Services;
 
@@ -23,14 +24,14 @@ public sealed class TransferService(
     IWalletMutationRepository walletMutationRepo,
     IAuditLogRepository auditLogRepo,
     IIdempotencyRepository idempotencyRepo,
+    IUnitOfWork unitOfWork,
     TimeProvider time,
-    IAppDbContext db,
     ILogger<TransferService> logger
 ) : ITransferService
 {
-    private readonly IAppDbContext _db=db;
     private readonly ILogger<TransferService> _logger=logger;
     private const string IdempotencyScope = "TRANSFER";
+    private const int MaxConcurrencyRetries = 3;
     
     private sealed class Attempt
     {
@@ -57,83 +58,76 @@ public sealed class TransferService(
         var correlationId = Activity.Current?.TraceId.ToString() ?? Guid.NewGuid().ToString("N");
         long? senderWalletIdForAudit = null;
 
-        
-
-        try
+        for (int attempt = 1; attempt <= MaxConcurrencyRetries; attempt++)
         {
-            await using var dbTx = await _db.Database.BeginTransactionAsync(ct);
-            
             try
             {
-                var idempotencyRequest = new IdempotencyRequest(
-                    currentUserId, IdempotencyScope, idempotencyKey, requestHash, nowOffset);
+                return await unitOfWork.ExecuteInTransactionAsync(async token =>
+                {
+                    var idempotencyRequest = new IdempotencyRequest(
+                        currentUserId, IdempotencyScope, idempotencyKey, requestHash, nowOffset);
 
-                await idempotencyRepo.AddAsync(idempotencyRequest, ct);
-                await _db.SaveChangesAsync(ct);
+                    await idempotencyRepo.AddAsync(idempotencyRequest, token);
+                    await unitOfWork.SaveChangesAsync(token);
 
-                var (response, senderWalletId) = await CreateTransferCoreAsync(
-                    currentUserId, request, correlationId, now, ct);
+                    var (response, senderWalletId) = await CreateTransferCoreAsync(
+                        currentUserId, request, correlationId, now, token);
 
-                senderWalletIdForAudit = senderWalletId;
+                    senderWalletIdForAudit = senderWalletId;
 
-                idempotencyRequest.Complete(JsonSerializer.Serialize(response), time.GetUtcNow());
+                    idempotencyRequest.Complete(JsonSerializer.Serialize(response), time.GetUtcNow());
+                    await unitOfWork.SaveChangesAsync(token);
 
-                await _db.SaveChangesAsync(ct);
-                await dbTx.CommitAsync(ct);
+                    _logger.LogInformation(
+                        "Transfer {ReferenceNo} committed successfully for User {UserId} (Attempt {Attempt})",
+                        response.ReferenceNo, currentUserId, attempt);
 
-                _logger.LogInformation(
-                    "New Transfer {ReferenceNo} committed successfully for User {UserId}",
-                    response.ReferenceNo, currentUserId);
-
-                return response;
+                    return response;
+                }, ct);
             }
-            catch (Exception ex) when (
-                ex is InvalidOperationException
-                or DbUpdateConcurrencyException
-                or DeadlockException)
+            catch (DuplicateKeyException)
             {
-                await dbTx.RollbackAsync(CancellationToken.None);
-                _db.ChangeTracker.Clear();
+                unitOfWork.ClearTracker();
 
-                var isBusinessRule = ex is InvalidOperationException;
-                var reason = isBusinessRule
-                    ? ex.Message
-                    : "Transfer dibatalkan karena konflik transaksi bersamaan. Silakan coba lagi.";
+                var savedRequest = await idempotencyRepo.FindAsync(currentUserId, IdempotencyScope, idempotencyKey, ct);
+                if (savedRequest is not null)
+                {
+                    return ReplayResponse(savedRequest, requestHash);
+                }
 
-                await auditLogRepo.AddAsync(AuditLog.Create(
-                    action: "TRANSFER_REJECTED",
-                    entityType: "Wallet",
-                    entityId: (senderWalletIdForAudit ?? 0).ToString(),
-                    outcome: isBusinessRule ? OutcomeEnum.REJECTED : OutcomeEnum.FAILED,
-                    description: reason,
-                    actorUserId: currentUserId,
-                    transactionId: null,
-                    correlationId: correlationId,
-                    nowUtc: now), CancellationToken.None);
-
-                await _db.SaveChangesAsync(CancellationToken.None);
-
-                if (isBusinessRule) throw;
-                throw new IdempotencyConflictException(reason);
+                throw new IdempotencyConflictException("Terjadi konflik duplikasi request transfer.");
             }
-            catch
+            catch (Exception ex) when (ex is DbUpdateConcurrencyException or DeadlockException)
             {
-                await dbTx.RollbackAsync(CancellationToken.None);
+                unitOfWork.ClearTracker();
+
+                if (attempt == MaxConcurrencyRetries)
+                {
+                    const string reason = "Transfer dibatalkan karena konflik transaksi bersamaan setelah beberapa kali percobaan.";
+                    await WriteRejectedAuditLogAsync(
+                        senderWalletIdForAudit, OutcomeEnum.FAILED, reason, currentUserId, correlationId, now);
+
+                    throw new IdempotencyConflictException(reason);
+                }
+
+                _logger.LogWarning(
+                    ex,
+                    "Concurrency conflict pada transfer User {UserId}, mencoba ulang ({Attempt}/{MaxRetries})...",
+                    currentUserId, attempt, MaxConcurrencyRetries);
+
+                await Task.Delay(Random.Shared.Next(15, 60) * attempt, ct);
+            }
+            catch (InvalidOperationException ex)
+            {
+                await WriteRejectedAuditLogAsync(
+                    senderWalletIdForAudit, OutcomeEnum.REJECTED, ex.Message, currentUserId, correlationId, now);
+
                 throw;
             }
         }
-        catch (DbUpdateException e) when (IsDuplicateKeyError(e))
-        {
-            _db.ChangeTracker.Clear();
 
-            var savedRequest = await idempotencyRepo.FindAsync(currentUserId, IdempotencyScope, idempotencyKey, ct);
-            if (savedRequest is not null)
-            {
-                return ReplayResponse(savedRequest, requestHash);
-            }
+        throw new InvalidOperationException("Gagal memproses transfer.");
 
-            throw new IdempotencyConflictException("Terjadi konflik duplikasi request transfer.");
-        }
     }
 
     private async Task<(TransferResponse Response, long SenderWalletId)> CreateTransferCoreAsync(
@@ -182,7 +176,7 @@ public sealed class TransferService(
             transaction: transaction, walletId: receiver.Id, amount: amount,
             balanceBefore: receiverBefore, balanceAfter: receiver.Balance, nowUtc: now), ct);
 
-        await _db.SaveChangesAsync(ct);
+        await unitOfWork.SaveChangesAsync(ct);
 
         await auditLogRepo.AddAsync(AuditLog.Create(
             action: "TRANSFER_CREATED",
@@ -230,6 +224,28 @@ public sealed class TransferService(
             "Permintaan transfer dengan Idempotency-Key ini sedang diproses.");
     }
 
+    private async Task WriteRejectedAuditLogAsync(
+        long? senderWalletId,
+        OutcomeEnum outcome,
+        string reason,
+        long currentUserId,
+        string correlationId,
+        DateTime now)
+    {
+        await auditLogRepo.AddAsync(AuditLog.Create(
+            action: "TRANSFER_REJECTED",
+            entityType: "Wallet",
+            entityId: (senderWalletId ?? 0).ToString(),
+            outcome: outcome,
+            description: reason,
+            actorUserId: currentUserId,
+            transactionId: null,
+            correlationId: correlationId,
+            nowUtc: now), CancellationToken.None);
+
+        await unitOfWork.SaveChangesAsync(CancellationToken.None);
+    }
+
     private static string ComputeRequestHash(CreateTransferRequest request)
     {
         var canonical = $"{request.ReceiverWalletNumber.Trim().ToUpperInvariant()}|{request.Amount:0.00}|{request.Description?.Trim() ?? string.Empty}";
@@ -242,19 +258,4 @@ public sealed class TransferService(
         return string.Concat(Enumerable.Range(0, 10)
             .Select(_ => RandomNumberGenerator.GetInt32(0, 10)));
     }
-
-    private static bool IsDuplicateKeyError(DbUpdateException ex)
-{
-    var inner = ex.InnerException;
-    if (inner is null) return false;
-
-    // Mengambil properti 'Number' dari SqlException tanpa perlu referensi package SqlClient
-    var numberProp = inner.GetType().GetProperty("Number");
-    if (numberProp?.GetValue(inner) is int errorNumber)
-    {
-        return errorNumber is 2601 or 2627;
-    }
-
-    return false;
-}
 }

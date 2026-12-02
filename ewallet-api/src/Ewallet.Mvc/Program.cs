@@ -352,14 +352,14 @@ if (app.Environment.IsDevelopment())
     app.UseExceptionHandler("/Home/Error");
     
 
-    app.MapScalarApiReference("/api",options => 
+    app.MapScalarApiReference("/scalar",options => 
     {
         options
             .WithTitle("Ewallet API").WithDefaultHttpClient(ScalarTarget.CSharp, ScalarClient.HttpClient)
             .AddPreferredSecuritySchemes("Bearer");;
     });
     
-    app.MapGet("/", () => Results.Redirect("/api"));
+    app.MapGet("/", () => Results.Redirect("/scalar"));
     // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
     app.UseHsts();
 }

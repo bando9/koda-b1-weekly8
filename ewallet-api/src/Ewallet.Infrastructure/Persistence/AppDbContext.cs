@@ -9,7 +9,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Ewallet.Infrastructure.Persistence;
 
-public sealed class AppDbContext : IdentityDbContext<AppUser, IdentityRole<long>, long>, IAppDbContext // *Beda (long=>Guid)
+public sealed class AppDbContext : IdentityDbContext<AppUser, IdentityRole<long>, long>, IAppDbContext
 {
     public AppDbContext(DbContextOptions<AppDbContext> options): base(options){}
 

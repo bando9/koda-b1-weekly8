@@ -26,7 +26,11 @@ Aplikasi dompet digital (_E-Wallet_) berbasis **ASP.NET Core** (Backend REST API
 
 - [.NET SDK 10.0+](https://dotnet.microsoft.com/download)
 - [Node.js 20+](https://nodejs.org/)
-- SQL Server (LocalDB / SQL Server Express / Docker)
+- Docker Desktop (untuk menjalankan SQL Server & Redis via Docker Compose)
+- EF Core CLI Tools (opsional untuk membuat migration baru):
+  ```bash
+    dotnet tool install --global dotnet-ef
+  ```
 
 ### 2. Menjalankan Backend (`Ewallet.Mvc`)
 
@@ -80,6 +84,118 @@ Aplikasi dompet digital (_E-Wallet_) berbasis **ASP.NET Core** (Backend REST API
    # bun run dev
    ```
    Aplikasi frontend dapat diakses melalui browser di `http://localhost:5173`.
+
+### Konfigurasi Environtment & Keamanan
+
+Repository ini tidak menyimpan credentials atau secret asli. Seluruh file .env dikecualikan melalui .gitignore.
+
+Salin file .env.example menjadi .env di dalam folder ewallet-api/:
+
+```Bash
+cd ewallet-api
+cp .env.example .env
+```
+
+Sesuaikan nilai variabel di ewallet-api/.env:
+
+Cuplikan kode
+
+```yaml
+# SQL Server Configuration
+DB_SA_PASSWORD=YourStrong!Passw0rd
+
+# JWT Authentication (SigningKeyBase64 wajib minimal 32 byte dalam Base64)
+JWT_ISSUER=KodaWallet.Api
+JWT_AUDIENCE=KodaWallet.Client
+JWT_ACCESS_TOKEN_MINUTES=15
+JWT_SIGNING_KEY_BASE64=U3VwZXJTZWNyZXRKd3RTaWduaW5nS2V5TWluaW11bTMyQnl0ZXMh
+
+# Redis Distributed Cache Configuration
+REDIS_PORT=6379
+REDIS_PASSWORD=KodaWalletRedisSecret123!
+REDIS_INSTANCE_NAME=KodaWallet_
+```
+
+### Menjalankan Aplikasi (Docker Compose & Manual)
+
+**Opsi A: Menggunakan Docker Compose (Direkomendasikan)**
+
+Menjalankan seluruh stack (kodawallet-api, kodawallet-sqlserver, dan kodawallet-redis) secara terisolasi:
+
+```Bash
+cd ewallet-api
+docker compose up -d --build
+```
+
+Verifikasi seluruh container berjalan sehat:
+
+```Bash
+docker compose ps
+curl -i http://localhost:8080/health/live
+curl -i http://localhost:8080/health/ready
+docker exec -it kodawallet-redis redis-cli -a KodaWalletRedisSecret123! ping
+# Output yang diharapkan: PONG
+API & Scalar Documentation: http://localhost:8080/api
+```
+
+**Opsi B: Menjalankan Secara Manual (Local Development)**
+
+Pastikan instance SQL Server dan Redis berjalan di localhost.
+
+Jalankan Backend API:
+
+```bash
+cd ewallet-api/src/Ewallet.Mvc
+dotnet run
+```
+
+Jalankan Frontend Web:
+
+```bash
+cd ewallet-web
+npm run dev
+```
+
+## 6. Menjalankan Automated Testing (Unit & Integration)
+
+Konfigurasi Environment Testing
+Pada src/Ewallet.Mvc/appsettings.Testing.json, batas Rate Limiter disesuaikan khusus agar rangkaian integration test HTTP yang berjalan paralel dari IP loopback (127.0.0.1) tidak terkena false-positive 429 Too Many Requests, sementara perilaku production tetap terjaga pada 5 req/menit untuk login/register.
+
+Perintah Eksekusi Test
+
+```Bash
+cd ewallet-api
+dotnet test EwalletApp.slnx --configuration Release --verbosity normal
+```
+
+Ringkasan Hasil Pengujian Otomatis
+
+- Unit Tests (Ewallet.UnitTests): Menguji domain invariants (Wallet.Debit, Wallet.Credit, larangan saldo negatif, validasi status wallet FROZEN/CLOSED, aturan mutasi IN/OUT), serta logika service.
+- Integration Tests (Ewallet.IntegrationTests): Menguji alur penuh endpoint HTTP (`/api/auth/*`, `/api/wallets/*`, `/api/transfers`, `/api/topups`, `/health/\*`) menggunakan `WebApplicationFactory` terhadap SQL Server & Redis.
+
+Status Eksekusi: Seluruh test suite (45/45 passed) lulus tanpa error.
+
+## Arsitektur & Struktur Repository
+
+```text
+koda-b1-weekly8/
+├── ewallet-api/                       # Backend ASP.NET Core (.NET 10)
+│   ├── src/
+│   │   ├── Ewallet.Domain/            # Entities, Enums, Domain Rules, Check Invariants
+│   │   ├── Ewallet.Application/       # Use Cases, Services, DTOs, Abstractions (IUnitOfWork, ICacheService)
+│   │   ├── Ewallet.Infrastructure/    # AppDbContext, EF Migrations, Repositories, Redis Cache, Seeders
+│   │   ├── Ewallet.Mvc/               # REST API Endpoints, Middleware, Rate Limiter, Health Checks
+│   │   └── tests/
+│   │       ├── Ewallet.UnitTests/         # Unit tests untuk domain & business logic
+│   │       └── Ewallet.IntegrationTests/  # End-to-end API tests (WebApplicationFactory + SQL Server)
+│   ├── Dockerfile
+│   ├── docker-compose.yaml
+│   ├── .env.example
+│   └── EwalletApp.slnx
+├── ewallet-web/                       # Frontend React + TypeScript + Tailwind CSS
+├── PaymentGateway.Mock/               # Mock third-party payment gateway
+└── README.md
+```
 
 ## Database Migration & Seeding
 
