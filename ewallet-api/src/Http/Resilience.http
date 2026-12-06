@@ -23,3 +23,5 @@ Accept: application/json
 ### ready to sql server
 GET {{baseUrl}}/health/ready
 Accept: application/json
+
+

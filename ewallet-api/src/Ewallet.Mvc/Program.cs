@@ -21,6 +21,9 @@ using Polly.Timeout;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Ewallet.Application.Abstractions.Observability;
+using Ewallet.Application.Abstractions.Caching;
+using Ewallet.Infrastructure.Caching;
+using Microsoft.Extensions.Caching.Distributed;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -252,6 +255,16 @@ builder.Services
     });
 }
 
+if (builder.Environment.IsEnvironment("Testing"))
+{
+    builder.Services.AddDistributedMemoryCache();
+    builder.Services.AddScoped<ICacheService, RedisCacheService>();
+}
+else
+{
+    builder.Services.AddRedisCaching(builder.Configuration);
+}
+
 var app = builder.Build();
 
 using (var scope = app.Services.CreateScope())
@@ -327,6 +340,39 @@ if (app.Environment.IsDevelopment())
                 detail: "Tidak dapat terhubung ke layanan Payment Gateway.",
                 statusCode: StatusCodes.Status503ServiceUnavailable);
         }
+    }).AllowAnonymous();
+
+    app.MapGet("/api/dev/redis-test", async(
+        IDistributedCache cache,
+        CancellationToken ct )=>
+    {
+        const string key = "connection-test";
+        const string message = "Redis connection successfull";
+
+        await cache.SetStringAsync(
+            key,
+            message,
+            new DistributedCacheEntryOptions
+            {
+                AbsoluteExpirationRelativeToNow = TimeSpan.FromMinutes(5)
+            },ct);
+        
+        var result = await cache.GetStringAsync(key,ct);
+
+        if(result != message)
+        {
+            return Results.Problem(
+                statusCode: 503,
+                detail: "Redis verification failed."
+            );
+        }
+
+        return Results.Ok(new
+        {
+            status = "Connected",
+            key,
+            value = result
+        });
     }).AllowAnonymous();
 }
 

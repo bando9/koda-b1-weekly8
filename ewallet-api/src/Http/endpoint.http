@@ -1,0 +1,6 @@
+@baseUrl = http://localhost:5138
+
+
+### Check redis
+GET {{baseUrl}}/api/v1/payment-methods
+Accept: application/json

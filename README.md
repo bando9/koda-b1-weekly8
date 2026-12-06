@@ -2,6 +2,10 @@
 
 Aplikasi dompet digital (_E-Wallet_) berbasis **ASP.NET Core** (Backend REST API) dan **React + TypeScript** (Frontend SPA) yang mendukung manajemen saldo, Top Up, Transfer antar pengguna, riwayat mutasi, Role-Based Access Control (RBAC), serta moderasi pengguna oleh Admin dengan pencatatan _Audit Log_.
 
+## Redis (evidence)
+
+![redis payment-methods](/images/redis.png)
+
 ## Technologies
 
 - **Backend:**
